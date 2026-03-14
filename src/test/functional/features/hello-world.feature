@@ -1,5 +1,6 @@
 Feature: Initial Functional test
 
-    Scenario: The home page loads
+    Scenario: The home page redirects to the task list
         When I go to '/'
-        Then the page should include 'Default page template' 
+        Then the page URL should be '/tasks'
+        And the page should include 'Tasks'
