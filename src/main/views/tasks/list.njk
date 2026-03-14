@@ -1,0 +1,109 @@
+{% extends "template.njk" %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/select/macro.njk" import govukSelect %}
+{% from "govuk/components/tag/macro.njk" import govukTag %}
+{% from "govuk/components/table/macro.njk" import govukTable %}
+{% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
+
+{% block pageTitle %}Tasks - Task Management - GOV.UK{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-full">
+      {% if flash and flash.type == "success" %}
+        {{ govukNotificationBanner({
+          type: "success",
+          text: flash.message
+        }) }}
+      {% endif %}
+
+      <h1 class="govuk-heading-l">Tasks</h1>
+
+      <div class="task-list-actions">
+        <div class="task-list-actions__create">
+          {{ govukButton({
+            text: "Create task",
+            href: "/tasks/create",
+            classes: "govuk-!-margin-bottom-0"
+          }) }}
+        </div>
+
+        <form method="get" action="/tasks" class="task-list-actions__filter" data-module="task-status-filter">
+          <div class="task-list-actions__filter-controls">
+            {{ govukSelect({
+              id: "status",
+              name: "status",
+              label: {
+                text: "Filter by status",
+                classes: "govuk-label--s"
+              },
+              items: statusFilterOptions,
+              classes: "task-list-actions__filter-select"
+            }) }}
+
+            <noscript>
+              {{ govukButton({
+                text: "Apply filter",
+                classes: "govuk-button--secondary govuk-!-margin-bottom-0"
+              }) }}
+            </noscript>
+          </div>
+        </form>
+      </div>
+
+      {% if error %}
+        <p class="govuk-body govuk-!-margin-bottom-6">{{ error }}</p>
+      {% endif %}
+
+      {% if tasks.length %}
+        {% set taskRows = [] %}
+        {% for task in tasks %}
+          {% set statusHtml %}
+            {% if task.status == 'PENDING' %}
+              {{ govukTag({ text: "Pending", classes: "govuk-tag--blue" }) }}
+            {% elif task.status == 'IN_PROGRESS' %}
+              {{ govukTag({ text: "In progress", classes: "govuk-tag--yellow" }) }}
+            {% else %}
+              {{ govukTag({ text: "Completed", classes: "govuk-tag--green" }) }}
+            {% endif %}
+          {% endset %}
+
+          {% set actionsHtml %}
+            <a href="/tasks/{{ task.id }}/update-status" class="govuk-link">Update status</a>
+            <span aria-hidden="true"> | </span>
+            <a href="/tasks/{{ task.id }}/delete?source=list" class="govuk-link govuk-link--no-visited-state">Delete</a>
+          {% endset %}
+
+          {% set taskRows = (taskRows.push([
+            {
+              html: '<a href="/tasks/' + task.id + '" class="govuk-link">' + task.title + '</a>'
+            },
+            {
+              html: statusHtml
+            },
+            {
+              text: task.dueDateTime | formatDate
+            },
+            {
+              html: actionsHtml
+            }
+          ]), taskRows) %}
+        {% endfor %}
+
+        {{ govukTable({
+          caption: "All tasks",
+          captionClasses: "govuk-visually-hidden",
+          head: [
+            { text: "Title" },
+            { text: "Status" },
+            { text: "Due date" },
+            { text: "Actions" }
+          ],
+          rows: taskRows
+        }) }}
+      {% else %}
+        <p class="govuk-body">{{ emptyStateMessage }}</p>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

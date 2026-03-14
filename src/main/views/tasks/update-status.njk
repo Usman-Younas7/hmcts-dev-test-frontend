@@ -1,0 +1,65 @@
+{% extends "template.njk" %}
+{% from "govuk/components/back-link/macro.njk" import govukBackLink %}
+{% from "govuk/components/radios/macro.njk" import govukRadios %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+{% from "macros/csrf.njk" import csrfProtection %}
+
+{% block pageTitle %}{% if errorList.length %}Error: {% endif %}Update task status - Task Management - GOV.UK{% endblock %}
+
+{% block beforeContent %}
+  <nav aria-label="Back">
+    {{ govukBackLink({ text: "Back to tasks", href: "/tasks" }) }}
+  </nav>
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      {% if errorList.length %}
+        {{ govukErrorSummary({
+          titleText: "There is a problem",
+          errorList: errorList
+        }) }}
+      {% endif %}
+
+      <h1 class="govuk-heading-l">Update task status</h1>
+      <p class="govuk-body">Task: <strong>{{ task.title }}</strong></p>
+
+      <form method="post" action="/tasks/{{ task.id }}/update-status" novalidate>
+        {{ csrfProtection(csrfToken) }}
+
+        {{ govukRadios({
+          idPrefix: "status",
+          name: "status",
+          fieldset: {
+            legend: {
+              text: "New status",
+              classes: "govuk-fieldset__legend--m"
+            }
+          },
+          items: [
+            {
+              value: "PENDING",
+              text: "Pending",
+              checked: selectedStatus == "PENDING"
+            },
+            {
+              value: "IN_PROGRESS",
+              text: "In progress",
+              checked: selectedStatus == "IN_PROGRESS"
+            },
+            {
+              value: "COMPLETED",
+              text: "Completed",
+              checked: selectedStatus == "COMPLETED"
+            }
+          ],
+          errorMessage: { text: errors.status } if errors.status
+        }) }}
+
+        {{ govukButton({ text: "Update status" }) }}
+      </form>
+    </div>
+  </div>
+{% endblock %}
