@@ -1,0 +1,225 @@
+{% extends "template.njk" %}
+{% from "govuk/components/back-link/macro.njk" import govukBackLink %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+{% from "govuk/components/textarea/macro.njk" import govukTextarea %}
+{% from "govuk/components/radios/macro.njk" import govukRadios %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+{% from "macros/csrf.njk" import csrfProtection %}
+
+{% block pageTitle %}{% if errorList.length %}Error: {% endif %}Edit task - Task Management - GOV.UK{% endblock %}
+
+{% block beforeContent %}
+  <nav aria-label="Back">
+    {{ govukBackLink({ text: "Back", href: "/tasks/" + task.id }) }}
+  </nav>
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      {% if errorList.length %}
+        {{ govukErrorSummary({
+          titleText: "There is a problem",
+          errorList: errorList
+        }) }}
+      {% endif %}
+
+      <h1 class="govuk-heading-l">Edit task</h1>
+
+      <form method="post" action="/tasks/{{ task.id }}/edit" novalidate>
+        {{ csrfProtection(csrfToken) }}
+
+        {{ govukInput({
+          label: {
+            text: "Title",
+            classes: "govuk-label--m"
+          },
+          id: "title",
+          name: "title",
+          value: values.title,
+          spellcheck: false,
+          errorMessage: { text: errors.title } if errors.title
+        }) }}
+
+        {{ govukTextarea({
+          label: {
+            text: "Description (optional)",
+            classes: "govuk-label--m"
+          },
+          id: "description",
+          name: "description",
+          value: values.description,
+          rows: 5,
+          errorMessage: { text: errors.description } if errors.description
+        }) }}
+
+        {{ govukRadios({
+          idPrefix: "status",
+          name: "status",
+          fieldset: {
+            legend: {
+              text: "Status",
+              classes: "govuk-fieldset__legend--m"
+            }
+          },
+          items: [
+            {
+              value: "PENDING",
+              text: "Pending",
+              checked: values.status == "PENDING"
+            },
+            {
+              value: "IN_PROGRESS",
+              text: "In progress",
+              checked: values.status == "IN_PROGRESS"
+            },
+            {
+              value: "COMPLETED",
+              text: "Completed",
+              checked: values.status == "COMPLETED"
+            }
+          ],
+          errorMessage: { text: errors.status } if errors.status
+        }) }}
+
+        <div class="govuk-form-group {% if errors.dueDate %}govuk-form-group--error{% endif %}">
+          <fieldset class="govuk-fieldset" role="group" aria-describedby="due-date-hint {% if errors.dueDate %}due-date-error{% endif %}" data-module="task-date-picker">
+            <legend class="govuk-fieldset__legend govuk-fieldset__legend--m">Due date</legend>
+            <div id="due-date-hint" class="govuk-hint">For example, 27 3 2026. You can type the date or choose it from the calendar.</div>
+            {% if errors.dueDate %}
+              <p id="due-date-error" class="govuk-error-message">
+                <span class="govuk-visually-hidden">Error:</span> {{ errors.dueDate }}
+              </p>
+            {% endif %}
+            <div class="govuk-date-input" id="due-date">
+              <div class="govuk-date-input__item">
+                <div class="govuk-form-group">
+                  <label class="govuk-label govuk-date-input__label" for="dueDateDay">Day</label>
+                  <input class="govuk-input govuk-date-input__input govuk-input--width-2"
+                    id="dueDateDay"
+                    name="dueDateDay"
+                    type="text"
+                    inputmode="numeric"
+                    autocomplete="off"
+                    data-date-input="day"
+                    value="{{ values.dueDateDay }}">
+                </div>
+              </div>
+              <div class="govuk-date-input__item">
+                <div class="govuk-form-group">
+                  <label class="govuk-label govuk-date-input__label" for="dueDateMonth">Month</label>
+                  <input class="govuk-input govuk-date-input__input govuk-input--width-2"
+                    id="dueDateMonth"
+                    name="dueDateMonth"
+                    type="text"
+                    inputmode="numeric"
+                    autocomplete="off"
+                    data-date-input="month"
+                    value="{{ values.dueDateMonth }}">
+                </div>
+              </div>
+              <div class="govuk-date-input__item">
+                <div class="govuk-form-group">
+                  <label class="govuk-label govuk-date-input__label" for="dueDateYear">Year</label>
+                  <input class="govuk-input govuk-date-input__input govuk-input--width-4"
+                    id="dueDateYear"
+                    name="dueDateYear"
+                    type="text"
+                    inputmode="numeric"
+                    autocomplete="off"
+                    data-date-input="year"
+                    value="{{ values.dueDateYear }}">
+                </div>
+              </div>
+            </div>
+
+            <div class="task-picker govuk-!-margin-top-4">
+              <button
+                type="button"
+                class="govuk-button govuk-button--secondary govuk-!-margin-bottom-3"
+                data-date-picker-toggle
+                aria-expanded="false"
+                aria-controls="due-date-picker-panel">
+                Choose date from calendar
+              </button>
+
+              <div id="due-date-picker-panel" class="task-picker__panel" data-date-picker-panel hidden>
+                <p class="govuk-hint govuk-!-margin-bottom-3">Choose a date here or keep typing in the boxes above.</p>
+
+                <div class="task-calendar" data-date-calendar>
+                  <div class="task-calendar__header">
+                    <button type="button" class="task-calendar__nav govuk-link" data-date-picker-prev>
+                      Previous month
+                    </button>
+                    <h2 class="govuk-heading-s task-calendar__title" data-date-picker-label aria-live="polite"></h2>
+                    <button type="button" class="task-calendar__nav govuk-link" data-date-picker-next>
+                      Next month
+                    </button>
+                  </div>
+
+                  <table class="govuk-table task-calendar__table">
+                    <thead class="govuk-table__head">
+                      <tr class="govuk-table__row">
+                        <th scope="col" class="govuk-table__header">Mon</th>
+                        <th scope="col" class="govuk-table__header">Tue</th>
+                        <th scope="col" class="govuk-table__header">Wed</th>
+                        <th scope="col" class="govuk-table__header">Thu</th>
+                        <th scope="col" class="govuk-table__header">Fri</th>
+                        <th scope="col" class="govuk-table__header">Sat</th>
+                        <th scope="col" class="govuk-table__header">Sun</th>
+                      </tr>
+                    </thead>
+                    <tbody class="govuk-table__body" data-date-picker-grid></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="govuk-form-group {% if errors.dueTime %}govuk-form-group--error{% endif %}">
+          <fieldset class="govuk-fieldset" role="group" aria-describedby="due-time-hint {% if errors.dueTime %}due-time-error{% endif %}">
+            <legend class="govuk-fieldset__legend govuk-fieldset__legend--m">Due time</legend>
+            <div id="due-time-hint" class="govuk-hint">Enter time in 24-hour format using the hour and minute boxes, for example 09 30 or 14 30.</div>
+            {% if errors.dueTime %}
+              <p id="due-time-error" class="govuk-error-message">
+                <span class="govuk-visually-hidden">Error:</span> {{ errors.dueTime }}
+              </p>
+            {% endif %}
+            <div class="govuk-date-input">
+              <div class="govuk-date-input__item">
+                <div class="govuk-form-group">
+                  <label class="govuk-label govuk-date-input__label" for="dueTimeHour">Hour</label>
+                  <input class="govuk-input govuk-date-input__input govuk-input--width-2"
+                    id="dueTimeHour"
+                    name="dueTimeHour"
+                    type="text"
+                    inputmode="numeric"
+                    autocomplete="off"
+                    data-time-input="hour"
+                    value="{{ values.dueTimeHour }}">
+                </div>
+              </div>
+              <div class="govuk-date-input__item">
+                <div class="govuk-form-group">
+                  <label class="govuk-label govuk-date-input__label" for="dueTimeMinute">Minute</label>
+                  <input class="govuk-input govuk-date-input__input govuk-input--width-2"
+                    id="dueTimeMinute"
+                    name="dueTimeMinute"
+                    type="text"
+                    inputmode="numeric"
+                    autocomplete="off"
+                    data-time-input="minute"
+                    value="{{ values.dueTimeMinute }}">
+                </div>
+              </div>
+            </div>
+          </fieldset>
+        </div>
+
+        {{ govukButton({ text: "Save changes" }) }}
+      </form>
+    </div>
+  </div>
+{% endblock %}

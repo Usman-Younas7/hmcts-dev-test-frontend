@@ -1,0 +1,151 @@
+@import 'govuk-frontend';
+
+.task-list-actions {
+  align-items: flex-end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: govuk-spacing(4);
+  justify-content: space-between;
+  margin-bottom: govuk-spacing(6);
+}
+
+.task-list-actions__create {
+  display: flex;
+}
+
+.task-list-actions__filter {
+  margin-left: auto;
+}
+
+.task-list-actions__filter-controls {
+  align-items: flex-end;
+  column-gap: govuk-spacing(3);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  row-gap: govuk-spacing(2);
+}
+
+.task-list-actions__filter .govuk-form-group {
+  margin-bottom: 0;
+}
+
+.task-list-actions__filter-select {
+  min-width: 12rem;
+}
+
+.task-picker__panel {
+  border-left: 5px solid govuk-colour('blue');
+  background: govuk-colour('light-grey');
+  padding: govuk-spacing(4);
+}
+
+.task-picker__time-input {
+  max-width: 8rem;
+}
+
+.task-calendar__header {
+  align-items: center;
+  display: flex;
+  gap: govuk-spacing(3);
+  justify-content: space-between;
+  margin-bottom: govuk-spacing(3);
+}
+
+.task-calendar__title {
+  margin-bottom: 0;
+  text-align: center;
+}
+
+.task-calendar__nav {
+  background: none;
+  border: 0;
+  cursor: pointer;
+  padding: 0;
+}
+
+.task-calendar__table {
+  margin-bottom: 0;
+  table-layout: fixed;
+  width: 100%;
+}
+
+.task-calendar__table .govuk-table__header,
+.task-calendar__cell {
+  padding: 0 0 govuk-spacing(1);
+  text-align: center;
+  width: 14.285%;
+}
+
+.task-calendar__day {
+  background: govuk-colour('white');
+  border: 2px solid govuk-colour('mid-grey');
+  color: govuk-colour('black');
+  cursor: pointer;
+  min-height: 44px;
+  padding: govuk-spacing(1);
+  width: 100%;
+}
+
+.task-calendar__day:hover {
+  background: govuk-colour('light-grey');
+}
+
+.task-calendar__day:focus {
+  background: govuk-colour('yellow');
+  box-shadow: inset 0 0 0 2px govuk-colour('black');
+  outline: 3px solid transparent;
+}
+
+.task-calendar__day--selected {
+  background: govuk-colour('blue');
+  border-color: govuk-colour('blue');
+  color: govuk-colour('white');
+}
+
+.task-calendar__day--selected:hover,
+.task-calendar__day--selected:focus {
+  background: govuk-colour('dark-blue');
+  border-color: govuk-colour('dark-blue');
+  color: govuk-colour('white');
+}
+
+.task-calendar__day--outside-month {
+  background: govuk-colour('light-grey');
+  color: govuk-colour('dark-grey');
+}
+
+.task-calendar__day--today {
+  border-color: govuk-colour('black');
+}
+
+@media (max-width: 40.0525em) {
+  .task-list-actions,
+  .task-list-actions__filter-controls {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .task-list-actions__filter {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .task-list-actions__filter-select {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .task-list-actions__filter-controls .govuk-button {
+    width: fit-content;
+  }
+
+  .task-calendar__header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .task-calendar__title {
+    text-align: left;
+  }
+}

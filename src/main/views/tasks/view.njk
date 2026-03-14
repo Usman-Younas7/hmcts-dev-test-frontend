@@ -1,0 +1,76 @@
+{% extends "template.njk" %}
+{% from "govuk/components/back-link/macro.njk" import govukBackLink %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/tag/macro.njk" import govukTag %}
+{% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
+{% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
+
+{% block pageTitle %}{{ task.title }} - Task Management - GOV.UK{% endblock %}
+
+{% block beforeContent %}
+  <nav aria-label="Back">
+    {{ govukBackLink({ text: "Back to tasks", href: "/tasks" }) }}
+  </nav>
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      {% if flash and flash.type == "success" %}
+        {{ govukNotificationBanner({
+          type: "success",
+          text: flash.message
+        }) }}
+      {% endif %}
+
+      <h1 class="govuk-heading-l">{{ task.title }}</h1>
+
+      {% set statusHtml %}
+        {% if task.status == 'PENDING' %}
+          {{ govukTag({ text: "Pending", classes: "govuk-tag--blue" }) }}
+        {% elif task.status == 'IN_PROGRESS' %}
+          {{ govukTag({ text: "In progress", classes: "govuk-tag--yellow" }) }}
+        {% else %}
+          {{ govukTag({ text: "Completed", classes: "govuk-tag--green" }) }}
+        {% endif %}
+      {% endset %}
+
+      {{ govukSummaryList({
+        rows: [
+          {
+            key: { text: "Status" },
+            value: { html: statusHtml }
+          },
+          {
+            key: { text: "Description" },
+            value: { text: task.description or "None" }
+          },
+          {
+            key: { text: "Due date" },
+            value: { text: task.dueDateTime | formatDate }
+          },
+          {
+            key: { text: "Created" },
+            value: { text: task.createdAt | formatDate }
+          },
+          {
+            key: { text: "Last updated" },
+            value: { text: task.updatedAt | formatDate }
+          }
+        ]
+      }) }}
+
+      <div class="govuk-button-group">
+      {{ govukButton({
+          text: "Edit task",
+          href: "/tasks/" + task.id + "/edit"
+        }) }}
+        {{ govukButton({
+          text: "Delete task",
+          href: "/tasks/" + task.id + "/delete?source=detail",
+          classes: "govuk-button--warning"
+        }) }}
+      </div>
+    </div>
+  </div>
+{% endblock %}
