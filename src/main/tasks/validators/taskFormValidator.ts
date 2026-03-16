@@ -26,6 +26,7 @@ const formatDueDateTime = (
   errors: TaskFormErrors,
   requireFutureDate: boolean
 ): string | null => {
+  // Build the backend timestamp only after the split form fields pass validation.
   if (!values.dueDateDay || !values.dueDateMonth || !values.dueDateYear) {
     errors.dueDate = 'Enter a due date';
   }
@@ -81,6 +82,7 @@ const buildTaskFormResult = (values: TaskFormValues, requireFutureDate: boolean)
   const title = values.title.trim();
   const description = values.description.trim();
 
+  // Trim once here so both validation and the API payload use the same cleaned values.
   if (!title) {
     errors.title = 'Enter a title';
   } else if (title.length > 255) {

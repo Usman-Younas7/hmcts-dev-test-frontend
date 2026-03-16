@@ -1,6 +1,7 @@
 import axios from 'axios';
 import config from 'config';
 
+// The frontend talks to the backend through this small wrapper rather than scattering URLs in routes.
 const BACKEND_URL = process.env.BACKEND_URL || config.get<string>('backendUrl');
 
 export interface Task {
@@ -32,6 +33,7 @@ export interface UpdateStatusData {
 }
 
 export const taskService = {
+  // List and filter both use the same endpoint; the query string is only added when needed.
   async getAllTasks(status?: string): Promise<Task[]> {
     const query = status ? `?${new URLSearchParams({ status }).toString()}` : '';
     const response = await axios.get<Task[]>(`${BACKEND_URL}/tasks${query}`);

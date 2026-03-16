@@ -1,3 +1,4 @@
+// Submitting on change keeps the filter compact without an always-visible button.
 export const initTaskStatusFilter = (): void => {
   const filterForms = document.querySelectorAll<HTMLFormElement>('[data-module="task-status-filter"]');
 

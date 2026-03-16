@@ -20,6 +20,7 @@ export const app = express();
 app.locals.ENV = env;
 app.disable('x-powered-by');
 
+// Nunjucks is configured once here so all route files can focus on data, not view setup.
 new Nunjucks(developmentMode).enableFor(app);
 
 const faviconPath = path.join(__dirname, 'public', 'assets', 'images', 'favicon.ico');
@@ -35,6 +36,7 @@ app.use((req, res, next) => {
   res.setHeader('Cache-Control', 'no-cache, max-age=0, must-revalidate, no-store');
   next();
 });
+// Flash messages are stored in a cookie so they survive redirects once.
 app.use((req, res, next) => {
   const rawFlash = req.cookies[flashCookieName];
   const flash = parseFlashMessage(rawFlash);
@@ -46,6 +48,7 @@ app.use((req, res, next) => {
 });
 app.use(createCsrfMiddleware(env));
 
+// Route modules are loaded automatically from the routes directory.
 glob
   .sync(__dirname + '/routes/**/*.+(ts|js)')
   .map(filename => require(filename))
@@ -78,6 +81,7 @@ const registerTerminalMiddleware = (): void => {
 
 let appReady = Promise.resolve();
 if (developmentMode) {
+  // In development we wait for webpack middleware before accepting requests.
   appReady = setupDev(app, true).then(() => {
     registerTerminalMiddleware();
   });

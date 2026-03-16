@@ -22,6 +22,7 @@ export const parseFlashMessage = (rawFlash: unknown): FlashMessage | undefined =
   }
 
   try {
+    // Guard against malformed cookie values rather than throwing in middleware.
     const flash = JSON.parse(rawFlash) as unknown;
     return isFlashMessage(flash) ? flash : undefined;
   } catch {
@@ -30,6 +31,7 @@ export const parseFlashMessage = (rawFlash: unknown): FlashMessage | undefined =
 };
 
 export const setFlashMessage = (res: Response, flash: FlashMessage): void => {
+  // Flash messages are used with redirect-after-post flows like create, update, and delete.
   res.cookie(flashCookieName, JSON.stringify(flash), {
     httpOnly: true,
     sameSite: 'lax',

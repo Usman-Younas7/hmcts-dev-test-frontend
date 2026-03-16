@@ -1,3 +1,4 @@
+// Keep task statuses in one place so the UI, validation, and filters stay aligned.
 export const validTaskStatuses = ['PENDING', 'IN_PROGRESS', 'COMPLETED'] as const;
 export type TaskStatus = (typeof validTaskStatuses)[number];
 

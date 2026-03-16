@@ -7,6 +7,7 @@ import type { Request, Response } from 'express';
 
 export const toText = (value: unknown): string => (typeof value === 'string' ? value : '');
 
+// Normalise raw form input so validators can work with predictable strings.
 export const getTaskFormValues = (body: Request['body']): TaskFormValues => ({
   title: toText(body.title),
   description: toText(body.description),
@@ -91,6 +92,7 @@ const isValidStatusFilter = (status: string): status is TaskStatusFilter =>
   taskStatusFilters.includes(status as TaskStatusFilter);
 
 export const getStatusFilter = (status: unknown): TaskStatusFilter => {
+  // Invalid query values quietly fall back to ALL rather than breaking the list page.
   const selectedStatus = toText(status).trim().toUpperCase();
   return isValidStatusFilter(selectedStatus) ? selectedStatus : 'ALL';
 };
@@ -103,6 +105,7 @@ export const createStatusFilterOptions = (selectedStatus: TaskStatusFilter): Sta
   }));
 
 export const parseTaskToFormValues = (task: Task): TaskFormValues => {
+  // The edit form uses split date/time inputs, so the ISO timestamp is unpacked here.
   const dueDate = parseISO(task.dueDateTime);
   return {
     title: task.title,
@@ -126,6 +129,7 @@ export const mapApiErrors = (error: unknown): TaskFormErrors => {
     return {};
   }
 
+  // Backend field names do not always match frontend field groups exactly.
   const errors: TaskFormErrors = {};
   if (fieldErrors.title) {
     errors.title = fieldErrors.title;
