@@ -42,6 +42,7 @@ const parseIntegerValue = (value: string): number | null => {
   return Number.isInteger(parsedValue) ? parsedValue : null;
 };
 
+// Manual date fields remain the source of truth; the calendar just helps fill them in.
 export const parseTaskDateParts = (day: string, month: string, year: string): Date | null => {
   const dayNumber = parseIntegerValue(day);
   const monthNumber = parseIntegerValue(month);
@@ -205,6 +206,7 @@ const initialiseDatePicker = (moduleElement: HTMLElement): void => {
   toggle.addEventListener('click', () => {
     const shouldOpen = panel.hidden;
     if (shouldOpen) {
+      // Re-read typed values before opening so the calendar stays in sync with manual edits.
       syncDatePickerFromInputs(state);
     }
     setDatePanelOpen(state, shouldOpen);

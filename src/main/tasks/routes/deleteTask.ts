@@ -5,6 +5,7 @@ import { getTaskIdFromRequest, isNotFoundError } from '../utils/taskRouteUtils';
 import type { Router } from 'express';
 
 const getDeleteBackLink = (id: number, source: unknown): { text: string; href: string } => {
+  // Delete can be reached from the list or the detail page, so the back link is contextual.
   if (source === 'detail') {
     return {
       text: 'Back',

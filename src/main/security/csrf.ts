@@ -31,6 +31,7 @@ const getCookieValue = (req: Request, cookieName: string): string | undefined =>
   typeof req.cookies?.[cookieName] === 'string' ? req.cookies[cookieName] : undefined;
 
 const ensureCsrfSessionIdentifier: RequestHandler = (req, res, next) => {
+  // We use a lightweight per-browser identifier so CSRF tokens can stay stateless.
   const existingIdentifier = getCookieValue(req, csrfSessionCookieName);
   if (existingIdentifier) {
     next();
@@ -69,6 +70,7 @@ const attachCsrfToken: RequestHandler = (req, res, next) => {
 };
 
 const testCsrfProtection: RequestHandler = (req, res, next) => {
+  // Tests do not need full CSRF generation, just a stable token in the templates.
   const csrfRequest = req as CsrfRequest;
   csrfRequest.csrfToken = () => 'test-csrf-token';
   res.locals.csrfToken = csrfRequest.csrfToken();

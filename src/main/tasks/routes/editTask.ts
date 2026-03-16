@@ -41,6 +41,7 @@ export const registerEditTaskRoutes = (router: Router): void => {
     const { errors, taskData } = validateEditTaskForm(values);
 
     if (!taskData) {
+      // Keep the invalid submission on screen so the user can correct it in place.
       renderEditTask(res, { id }, values, errors);
       return;
     }

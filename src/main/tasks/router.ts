@@ -10,6 +10,7 @@ import { Router } from 'express';
 export const createTaskRouter = (): Router => {
   const router = Router();
 
+  // Register task routes together so the feature can stay modular as it grows.
   registerListTaskRoutes(router);
   registerCreateTaskRoutes(router);
   registerEditTaskRoutes(router);

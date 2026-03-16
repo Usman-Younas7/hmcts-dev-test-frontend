@@ -6,6 +6,7 @@ export const setupDev = async (app: Express, developmentMode: boolean): Promise<
     return;
   }
 
+  // Load webpack pieces lazily so the production path does not pull them in.
   const webpackConfigPath = '../../webpack.config' as string;
   const [webpackDevModule, webpackModule, webpackConfigModule] = await Promise.all([
     import('webpack-dev-middleware'),

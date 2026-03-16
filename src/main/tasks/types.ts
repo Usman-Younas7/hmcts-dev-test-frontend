@@ -1,5 +1,6 @@
 import type { TaskStatusFilter } from './constants';
 
+// Shared task form types keep the routes, utilities, and validator in sync.
 export type TaskFormValues = {
   title: string;
   description: string;

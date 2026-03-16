@@ -16,6 +16,7 @@ const startServer = async (): Promise<void> => {
   await appReady;
 
   if (app.locals.ENV === 'development') {
+    // Local HTTPS keeps browser behaviour closer to production when testing forms/cookies.
     const sslDirectory = path.join(__dirname, 'resources', 'localhost-ssl');
     const sslOptions = {
       cert: fs.readFileSync(path.join(sslDirectory, 'localhost.crt')),

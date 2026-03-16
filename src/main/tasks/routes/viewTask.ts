@@ -4,6 +4,7 @@ import { getTaskIdFromRequest, isNotFoundError } from '../utils/taskRouteUtils';
 import type { Router } from 'express';
 
 export const registerViewTaskRoutes = (router: Router): void => {
+  // Task detail stays thin: fetch once and let the template handle presentation.
   router.get('/:id', async (req, res, next) => {
     const id = getTaskIdFromRequest(req, res);
     if (!id) {

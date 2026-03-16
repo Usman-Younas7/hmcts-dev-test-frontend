@@ -15,6 +15,7 @@ export class Nunjucks {
       watch: this.developmentMode,
       express: app,
     });
+    // Shared filter keeps task dates formatted the same way across all task screens.
     env.addFilter('formatDate', (dateString: string) => {
       if (!dateString) {
         return '';
@@ -42,6 +43,7 @@ export class Nunjucks {
       return `${formattedDate} at ${formattedTime}`;
     });
 
+    // Useful for nav state and page-specific tweaks in templates.
     app.use((req, res, next) => {
       res.locals.pagePath = req.path;
       next();

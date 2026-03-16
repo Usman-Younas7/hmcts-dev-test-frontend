@@ -15,6 +15,7 @@ export const registerCreateTaskRoutes = (router: Router): void => {
     const { errors, taskData } = validateCreateTaskForm(values);
 
     if (!taskData) {
+      // Re-render with the submitted values so the user does not lose their work.
       renderCreateTask(res, values, errors);
       return;
     }

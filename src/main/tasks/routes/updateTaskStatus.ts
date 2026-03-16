@@ -13,6 +13,7 @@ const renderTaskStatusError = async (
   statusError: string
 ): Promise<void> => {
   try {
+    // Re-fetch the task so the page still has the latest task details around the error.
     const task = await taskService.getTaskById(taskId);
     renderUpdateStatus(res, task, selectedStatus, statusError);
   } catch (fetchError) {
